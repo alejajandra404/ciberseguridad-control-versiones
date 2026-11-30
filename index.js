@@ -15,9 +15,13 @@ app.get('/', (req, res) => {
 });
 
 app.get('/usuario/:id', (req, res) => {
-  // ⚠️ VULNERABILIDAD INTENCIONAL: SQL Injection
-  const query = "SELECT * FROM usuarios WHERE id = " + req.params.id;
-  connection.query(query, (error, resultados) => {
+  // ✅ SEGURO: usar parámetros de query (placeholder)
+  const userId = parseInt(req.params.id, 10);
+  if (isNaN(userId)) {
+    return res.status(400).json({ error: 'ID inválido' });
+  }
+  const query = "SELECT * FROM usuarios WHERE id = ?";
+  connection.query(query, [userId], (error, resultados) => {
     if (error) {
       return res.status(500).json({ error: 'Error en la base de datos' });
     }
